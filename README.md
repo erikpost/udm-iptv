@@ -96,8 +96,8 @@ additional DHCP options. You can add these DHCP options as follows:
 ## Configuring Helper Tool
 
 Next, we will use the udm-iptv package to get IPTV working on your LAN.
-This package uses [igmpproxy](https://github.com/pali/igmpproxy) to route 
-multicast IPTV traffic between WAN and LAN.
+This package uses [improxy](https://github.com/haibbo/improxy), which comes 
+default with UniFi OS, to route multicast IPTV traffic between WAN and LAN.
 
 ### Installation
 SSH into your machine and execute the commands below in UniFi OS (not in UbiOS).
@@ -166,6 +166,7 @@ See below for a reference of the available options to configure:
 | IPTV_LAN_INTERFACES   | Interfaces on which IPTV should be made available                                                       |
 | IPTV_IGMPPROXY_DEBUG  | Enable debugging for igmpproxy                                                                          |
 | IPTV_IGMPPROXY_DISABLE_QUICKLEAVE | Boolean to disables the quickleave feature for the IGMP Proxy. Set this to true if you have more than one IPTV decoder. Supported by both improxy and igmpproxy. |
+| IPTV_IGMPPROXY_PROGRAM | IGMP Proxy program to use, either `improxy` or `igmpproxy`. Check the troubleshooting section for more info. | 
 
 The configuration is written to `/etc/udm-iptv.conf` (within UniFi OS).
 
@@ -201,6 +202,25 @@ instructions before opening a discussion.
 5. **Check if your issue has been reported already**  
    Use the GitHub search functionality to check if your issue has already been
    reported before.
+
+### IGMP Proxy
+
+`udm-iptv` will use `improxy` by default as recent versions of UniFi OS come default with this IGMP Proxy. If you run into 
+issues with streams freezing after a certain time, or not starting at all, it may be worth checking if `igmpproxy` provides better results.
+
+To switch to `igmpproxy` do the following:
+
+1. install `igmpproxy`:
+```bash
+apt update
+apt install igmpproxy
+```
+
+2. update `/etc/udm-iptv.conf` and set `IPTV_IGMPPROXY_PROGRAM` to `igmpproxy`. If the setting is not present, add it to the config file.
+
+3. restart `udm-iptv` with the command `systemctl restart udm-iptv`.
+
+4. check the logs that `igmpproxy` is being used, you can either use `udm-iptv diagnose` or `journalctrl -u udm-iptv -f`.
 
 ### Getting Help or Reporting an Issue
 If your issues persist, you may seek help on our [Discussions](https://github.com/fabianishere/udm-iptv/discussions) page.
